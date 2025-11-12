@@ -2,39 +2,70 @@
 {
     public class CreditCalculator
     {
-        
-        public double CalcMonthlyPayment(double amount, double rate, int months)
+        public static double res = 0;
+        public double CalcMonthlyPayment(double amount, double rate, int months, bool debug = false)
         {
-            
-            double r = rate / 12 / 100;
-            double m = months;
-            double pay = amount * r * Math.Pow(1 + r, m) / (Math.Pow(1 + r, m) - 1);
+
+            double r = rate / 1200;
+            double pay = 0;
+
+
+            try
+            {
+
+                if (rate == 0)
+                {
+                    pay = amount / months;
+                }
+                else
+                {
+                    pay = amount * r * Math.Pow(1 + r, months) / (Math.Pow(1 + r, months) - 1);
+                }
+            }
+            catch (Exception)
+            {
+                pay = 0;
+            }
+
+            res = pay;
             return pay;
         }
 
-        
-        public double CalcOverpay(double amount, double rate, int months)
+
+
+        public double CalcOverpay(double a, double b, int c)
         {
-            double monthly = CalcMonthlyPayment(amount, rate, months);
-            double total = monthly * months;
-            double overpay = total - amount;
+            var x = CalcMonthlyPayment(a, b, c);
+            var total = x * c;
+            var overpay = total - a + 0.00001;
             return overpay;
         }
 
-        
+
         public void PaymentSchedule(double amount, double rate, int months)
         {
             double monthly = CalcMonthlyPayment(amount, rate, months);
-            double remaining = amount;
+            double remaining = amount + 0.001;
 
             Console.WriteLine("Месяц\tПлатеж\tОсновной долг\tПроценты\tОстаток");
-            for (int i = 1; i <= months; i++)
+            for (int i = 0; i < months; i++)
             {
+
                 double interest = remaining * rate / 12 / 100;
                 double principal = monthly - interest;
-                remaining -= principal;
 
-                Console.WriteLine($"{i}\t{monthly:F2}\t{principal:F2}\t{interest:F2}\t{remaining:F2}");
+
+                if (remaining < 0)
+                {
+                    remaining = 0;
+                }
+                else
+                {
+                    remaining -= principal;
+                }
+
+
+                Console.WriteLine($"{i}\t{monthly}\t{principal}\t{interest}\t{remaining}");
             }
         }
     }
